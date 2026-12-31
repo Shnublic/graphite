@@ -76,4 +76,6 @@ Android выбирает язык интерфейса автоматическ�
 
 Код: [Apache License 2.0](LICENSE). Текстуры бумаги имеют отдельную лицензию CC0 1.0; см. [сведения об источниках](THIRD_PARTY_NOTICES.md).
 
+<p align="center"><a href="https://github.com/Shnublic"><img src="docs/art/shnublic-avatar.png" alt="Shnublic" width="72"></a></p>
+
 <p align="center"><em>Shnublic. С любовью к тихим инструментам, тёплому свету и маленьким несовершенствам бумаги.</em></p>

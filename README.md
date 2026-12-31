@@ -76,4 +76,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) ([Русский](CONTRIBUTING.ru.md)). P
 
 [Apache License 2.0](LICENSE) for the application code. Bundled paper textures are separately provided under CC0 1.0; see [third-party notices](THIRD_PARTY_NOTICES.md).
 
+<p align="center"><a href="https://github.com/Shnublic"><img src="docs/art/shnublic-avatar.png" alt="Shnublic" width="72"></a></p>
+
 <p align="center"><em>Made by Shnublic with a fondness for quiet tools, warm lamplight, and the little imperfections of paper.</em></p>
