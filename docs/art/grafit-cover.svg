@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Graphite — A quiet place to put pencil to paper</title>
+  <desc id="desc">Warm amber desk light, a sheet of sketch paper, and a graphite pencil.</desc>
+  <defs>
+    <linearGradient id="desk" x2="1" y2="1"><stop stop-color="#27241f"/><stop offset="1" stop-color="#3b3126"/></linearGradient>
+    <radialGradient id="pool" cx=".8" cy=".2" r=".75"><stop stop-color="#d39b55" stop-opacity=".55"/><stop offset="1" stop-color="#a26833" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paper" x2=".95" y2="1"><stop stop-color="#f8e6bf"/><stop offset="1" stop-color="#b99b6e"/></linearGradient>
+    <linearGradient id="pencil" x2="0" y2="1"><stop stop-color="#e7ad61"/><stop offset=".45" stop-color="#c78740"/><stop offset="1" stop-color="#97602d"/></linearGradient>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M0 37.5H38" stroke="#f8ead2" stroke-opacity=".025"/></pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="420" rx="26" fill="url(#desk)"/>
+  <rect width="1200" height="420" rx="26" fill="url(#grid)"/>
+  <rect width="1200" height="420" rx="26" fill="url(#pool)"/>
+  <g transform="translate(665 64) rotate(9 207 145)">
+    <rect x="13" y="18" width="389" height="284" rx="9" fill="#14110d" opacity=".8" filter="url(#soft)"/>
+    <rect x="0" y="0" width="389" height="284" rx="5" fill="url(#paper)"/>
+    <g fill="none" stroke="#514839" stroke-linecap="round">
+      <path d="M48 193C86 156 112 108 156 98S207 146 236 126s53-38 87-65" stroke-width="2.6" opacity=".59"/>
+      <path d="M53 201C90 157 114 116 156 105s52 48 78 28s55-38 87-64" stroke-width="1" opacity=".4"/>
+      <path d="M76 190l31-64m-25 55 38-65m-23 51 35-61m-21 49 34-58m-18 51 30-51m-15 44 26-40m-11 38 22-33m-6 34 14-24m8 31 16-20m-2 24 22-31m-7 24 30-43m-13 30 33-49" stroke-width="1.5" opacity=".46"/>
+      <path d="M48 221c64-13 100-21 171-15m-111 10 101-6m-50 13 69-8" stroke-width=".8" opacity=".29"/>
+    </g>
+    <g transform="rotate(-38 280 201)">
+      <rect x="170" y="181" width="220" height="18" rx="3" fill="#3c291b" opacity=".4" transform="translate(4 4)"/>
+      <path d="M170 181h192v18H170z" fill="url(#pencil)"/>
+      <path d="M170 181l-49 9 49 9z" fill="#d2a775"/>
+      <path d="M121 190l15-3 1 6z" fill="#3c3832"/>
+      <path d="M360 181h24a8 8 0 0 1 0 18h-24z" fill="#e1c2a6"/>
+      <path d="M360 181v18m6-18v18" stroke="#bba887" stroke-width="1.5"/>
+      <text x="256" y="193.5" fill="#3e2f1e" font-family="sans-serif" font-size="10" letter-spacing="3">GRAPHITE · HB</text>
+    </g>
+  </g>
+  <g transform="translate(83 85)">
+    <path d="M0 0h38" stroke="#ddb277" stroke-width="3" stroke-linecap="round"/>
+
+    <text x="-4" y="143" font-family="Georgia, serif" font-size="100" font-weight="400" fill="#fff1d2">Graphite</text>
+    <text x="0" y="196" font-family="Georgia, serif" font-size="27" fill="#e4d3b6">A quiet place to put</text>
+    <text x="0" y="232" font-family="Georgia, serif" font-size="27" fill="#e4d3b6">pencil to paper.</text>
+    <text x="0" y="293" font-family="sans-serif" font-size="14" letter-spacing="2.5" fill="#d1aa79">GRAPHITE  /  PAPER  /  WARM LIGHT</text>
+  </g>
+</svg>

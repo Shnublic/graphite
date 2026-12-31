@@ -1,0 +1,14 @@
+<resources>
+    <style name="GrafitMenu" parent="@android:style/ThemeOverlay.Material.Dark">
+        <item name="android:colorBackgroundFloating">#35312B</item>
+        <item name="android:colorBackground">#35312B</item>
+        <item name="android:colorAccent">#EBC184</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/GrafitMenuText</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/GrafitMenuText</item>
+    </style>
+    <style name="GrafitMenuText" parent="@android:style/TextAppearance.Material.Widget.PopupMenu.Large">
+        <item name="android:textColor">@color/grafit_menu_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>
