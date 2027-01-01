@@ -9,8 +9,8 @@ import android.widget.*
 import kotlin.math.roundToInt
 
 internal const val IVORY = 0xfff3ebdd.toInt()
-internal const val AMBER = 0xffebc184.toInt()
-internal const val GRAPHITE = 0xff2c2924.toInt()
+internal const val AMBER = 0xffd4a36b.toInt()
+internal const val GRAPHITE = 0xff262320.toInt()
 internal fun Context.px(n: Int) = (resources.displayMetrics.density*n).roundToInt()
 
 internal fun Context.control(label: String) = TextView(this).apply {
@@ -19,7 +19,7 @@ internal fun Context.control(label: String) = TextView(this).apply {
     gravity = Gravity.CENTER
     setTextColor(IVORY)
     minWidth = px(48)
-    minHeight = px(48)
+    minimumHeight = px(48)
     setSingleLine()
     ellipsize = android.text.TextUtils.TruncateAt.END
     val focused = GradientDrawable().apply {
@@ -81,7 +81,7 @@ internal class LightPanel(private val context: Context, private val page: Viewpo
             contentDescription = getString(R.string.toggle_light)
             textSize = 17f
             setTextColor(IVORY)
-            minHeight = px(48)
+            minimumHeight = px(48)
             switchPadding = px(8)
             thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked),
                 intArrayOf()), intArrayOf(AMBER,IVORY))
@@ -206,8 +206,8 @@ internal class LightPanel(private val context: Context, private val page: Viewpo
         val height = minOf(box.measuredHeight,(page.windowHeight*.56f).toInt())
         PopupWindow(ScrollView(this).apply { addView(box) },width,height,true).apply {
             setBackgroundDrawable(GradientDrawable().apply {
-                setColor(0xff35312b.toInt())
-                cornerRadius = px(18).toFloat()
+                setColor(MOCHA)
+                cornerRadius = px(8).toFloat()
             })
             elevation = px(9).toFloat()
             isOutsideTouchable = true

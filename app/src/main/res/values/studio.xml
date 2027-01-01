@@ -1,0 +1,11 @@
+<resources>
+    <style name="Studio" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#D4A36B</item>
+        <item name="android:colorControlActivated">#D4A36B</item>
+        <item name="android:colorButtonNormal">#3A3028</item>
+        <item name="android:colorBackground">#262320</item>
+        <item name="android:windowBackground">#262320</item>
+        <item name="android:textColorPrimary">#F3EBDD</item>
+        <item name="android:textColorSecondary">#D9CBB9</item>
+    </style>
+</resources>

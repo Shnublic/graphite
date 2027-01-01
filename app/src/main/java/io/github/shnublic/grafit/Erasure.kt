@@ -24,11 +24,10 @@ internal class Erasure(private val dp: Float, x: Float, y: Float, pressure: Floa
     private val inkPaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
     // ARGB avoids the expensive A8 tint path on the software contact surface.
-    private class Patch(val box: RectF) {
-        val cut = Bitmap.createBitmap(TILE,TILE,Bitmap.Config.ARGB_8888)
+    class Patch(val box: RectF, val cut: Bitmap = Bitmap.createBitmap(TILE,TILE,Bitmap.Config.ARGB_8888)) {
         var ink: Bitmap? = null
     }
-    private val patches = ArrayList<Patch>()
+    val patches = ArrayList<Patch>()
     private var cutPixels: IntArray? = IntArray(TILE*TILE)
     private var inkPixels: IntArray? = IntArray(TILE*TILE)
 
@@ -101,6 +100,12 @@ internal class Erasure(private val dp: Float, x: Float, y: Float, pressure: Floa
         samples.clear()
         swept.clear()
         return patches.isNotEmpty()
+    }
+
+    fun restore(parts: List<Patch>) {
+        patches.addAll(parts)
+        parts.forEach { footprint.union(it.box) }
+        cutPixels = null; inkPixels = null; samples.clear()
     }
 
     fun bounds(out: RectF) { out.set(footprint) }

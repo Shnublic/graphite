@@ -1,19 +1,24 @@
 plugins { id("com.android.application") version "9.2.1" }
 
 android {
+    if(project.hasProperty("viewQA")) {
+        sourceSets.getByName("test").kotlin.srcDir("../qa/views")
+        testOptions.unitTests.isIncludeAndroidResources=true
+    }
     namespace = "io.github.shnublic.grafit"
     compileSdk = 37
     defaultConfig {
         applicationId = "io.github.shnublic.grafit"
         minSdk = 35
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.6.8"
+        versionCode = 18
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 }
 
 dependencies {
+    if(project.hasProperty("viewQA")) testImplementation("org.robolectric:robolectric:4.16.1")
     val ink = "1.1.0-alpha14"
     listOf("authoring", "brush", "geometry", "rendering", "strokes").forEach {
         implementation("androidx.ink:ink-$it:$ink")

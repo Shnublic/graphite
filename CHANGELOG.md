@@ -1,4 +1,19 @@
+# Graphite 1.0.1 · 18
+
+- Local release. Removed network and boot permissions, login, sync service and Play Services Auth dependency. No online integration in the published source or APK.
+- New library navigation, covers, ruling previews, settings, pen calibration, compact tool selection and save feedback. Full-height forms keep their action reachable while scrolling.
+- Restored records are staged before installation. Ordinary installation errors trigger cleanup of new files. Record format remains v1.
+- Added opt-in Android View checks with Robolectric and local storage regression tests.
+
 # Changelog
+
+## 1.0.0
+
+- Added notebook library, editable local pages, recovery, ZIP copies and a launcher shortcut.
+- Added pen calibration, synthetic sound, freehand pigment selection and background layers.
+- Added PDF and image import and flattened PDF export. The experimental online integration was not part of a public release.
+- Kept Jetpack Ink 1.1.0-alpha14 and original pencil and transfer models.
+- Internal development version. See TEST-REPORT.md and CHECKLIST.md.
 
 ## 0.6.8 — public repository preparation
 
@@ -16,6 +31,13 @@
 - Desktop synthetic benchmark: the 320-point blending scenario improved from approximately 96 ms to 60 ms; this is not Android latency. Physical stylus validation remains pending.
 
 ## Русский
+
+### 1.0.1 — первый полноценный локальный релиз
+
+- Библиотека блокнотов, обложки и шаблоны, папки, избранное, поиск, корзина, продолжение последнего листа и быстрая заметка.
+- Калибровка пера, лассо, импорт фото/PDF, экспорт PNG/PDF и резервные копии ZIP.
+- Переработанный адаптивный интерфейс на русском и английском. Приложение не требует интернета или учётной записи; облачная интеграция исключена.
+- 47 автоматических тестов прошли, Lint без ошибок; инструментальные тесты скомпилированы, дальнейшая проверка на реальных устройствах приветствуется.
 
 ### 0.6.8 — подготовка к открытой публикации
 

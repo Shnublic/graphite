@@ -20,6 +20,24 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
+    private lateinit var entry: Entry
+    private var siblings=listOf<Entry>()
+    private var loaded=listOf<Mark>()
+    private var ground:Bitmap?=null
+    private val nib by lazy { Nib(this) }
+    private var preview:()->Unit={}
+    private val quick get()=intent.getBooleanExtra("quick",false)
+    override fun onActivityResult(code:Int,result:Int,data:android.content.Intent?) {
+        super.onActivityResult(code,result,data)
+        val uri=data?.data ?: return
+        if(code!=8 || result!=RESULT_OK || !::entry.isInitialized) return
+        disk.execute {
+            val result=runCatching {
+                contentResolver.openOutputStream(uri,"wt")!!.use { exportBook(shelf.pages(entry.book),it) }
+            }
+            runOnUiThread { toast(if(result.isSuccess)tr("PDF saved","PDF сохранён") else tr("PDF export failed","Ошибка экспорта PDF")) }
+        }
+    }
     private var immersive = false
     private val worker = Executors.newSingleThreadExecutor()
     private val scale get() = resources.displayMetrics.density
@@ -38,10 +56,24 @@ class MainActivity : Activity() {
             }
         }
         setContentView(root)
-        val density = scale
+        val quickBook=Entry(title=tr("Quick notes","Быстрые заметки"),id="00000000-0000-0000-0000-000000000001")
+        val key=state?.getString("page") ?: intent.getStringExtra("page") ?: uid()
+        val draft=newPage(quickBook,tr("Quick note","Быстрая заметка")).copy(id=key)
+        activePages.add(key)
         val assets = applicationContext.assets
-        worker.execute {
-            val result = runCatching { Stock.values().associateWith { SurfacePaper(assets, it, density) } }
+        disk.execute {
+            val result = runCatching {
+                val file=shelf.file(key)
+                entry=if(quick && !file.exists()) draft else file.head()
+                siblings=shelf.pages(entry.book)
+                val stocks=Stock.entries.associateWith { SurfacePaper(assets,it,entry.density) }
+                if(file.exists()) {
+                    loaded=file.marks(stocks.getValue(Stock.entries[entry.stock]))
+                    ground=shelf.ground(entry)
+                    settings.edit().putString("last",key).apply()
+                }
+                stocks
+            }
             runOnUiThread {
                 if (isDestroyed || isFinishing) return@runOnUiThread
                 root.removeAllViews()
@@ -57,7 +89,14 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onSaveInstanceState(out:Bundle) {
+        if(::entry.isInitialized) out.putString("page",entry.id)
+        super.onSaveInstanceState(out)
+    }
+    override fun onStop() { nib.stop();preview();super.onStop() }
     override fun onDestroy() {
+        nib.release()
+        if(::entry.isInitialized) disk.execute { activePages.remove(entry.id) }
         worker.shutdown()
         super.onDestroy()
     }
@@ -79,17 +118,103 @@ class MainActivity : Activity() {
     private fun showSheet(root: FrameLayout, papers: Map<Stock, SurfacePaper>) {
         val textures = papers.values.flatMap { it.textures.entries }.associate { it.key to it.value }
         val store = TextureBitmapStore { textures[it] }
-        var paper = papers.getValue(Stock.RECYCLED)
+        var paper = papers.getValue(Stock.entries[entry.stock])
         var lead = Lead.HB
         var stumpSelected = false
         val finished = SheetView(this, CanvasStrokeRenderer.create(store), paper)
+        finished.setPaper(paper,loaded)
+        loaded=emptyList()
+        finished.ground=ground.takeIf { entry.visible };finished.ruling=entry.rule
+        val status=control("").apply { setTextColor(AMBER);textSize=12f;maxWidth=dp(82) }
+        var dirtyPreview=false
+        val state=java.util.concurrent.atomic.AtomicInteger()
+        var writing=false
+        var failed=false
+        var afterSave:(()->Unit)?=null
+        fun leave(action:()->Unit) {
+            when {
+                writing->afterSave=action
+                failed->AlertDialog.Builder(this).setTitle(tr("Unsaved edits","Есть несохранённые изменения"))
+                    .setMessage(tr("Retry, or discard unsaved changes?","Повторить запись или выйти без последних изменений?"))
+                    .setPositiveButton(tr("Retry","Повторить")) { _,_-> afterSave=action;finished.onEdit() }
+                    .setNegativeButton(tr("Discard","Не сохранять")) { _,_->dirtyPreview=false;action() }.show()
+                else->action()
+            }
+        }
+        var saved=entry
+        val savedText=tr("Saved","Сохранено")
+        fun statusText(t:String){
+            status.contentDescription=t
+            status.tooltipText=t
+            val icon=when(t) {
+                savedText->R.drawable.tick
+                "…","—"->0
+                else->R.drawable.outbox
+            }
+            status.text=if(icon==0) t else ""
+            status.setPadding(dp(12),0,dp(12),0)
+            status.setCompoundDrawablesWithIntrinsicBounds(icon,0,0,0)
+            status.compoundDrawableTintList=ColorStateList.valueOf(if(t==savedText)0xffb4d3a2.toInt() else 0xffff936d.toInt())
+        }
+        statusText(if(quick && !finished.hasMarks) "—" else savedText)
+        finished.onEdit={
+            val snapshot=finished.snapshot()
+            val stockIndex=paper.stock.ordinal
+            val showSource=finished.ground!=null
+            val rule=finished.ruling
+            val ticket=state.incrementAndGet()
+            writing=true;dirtyPreview=true
+            statusText("…")
+            disk.execute {
+                if(ticket!=state.get()) return@execute
+                val result=runCatching {
+                    val file=shelf.file(saved.id)
+                    if(quick && snapshot.isEmpty() && !file.exists()) return@runCatching
+                    if(quick && !shelf.file(saved.book).exists())
+                        shelf.put(Entry(id=saved.book,title=tr("Quick notes","Быстрые заметки")))
+                    if(file.exists()) check(file.head().rev==saved.rev)
+                    val next=saved.copy(stock=stockIndex,rule=rule,trash=quick && snapshot.isEmpty(),
+                        visible=showSource || saved.source.isEmpty()).let {
+                        if(shelf.published(it)) it.next() else it.copy(rev=uid(),modified=System.currentTimeMillis())
+                    }
+                    shelf.put(next) { it.ink(snapshot) }
+                    saved=next
+                    shelf.thumb(saved.id).delete()
+                    settings.edit().putString("last",saved.id).apply()
+                }
+                runOnUiThread {
+                    if(ticket==state.get() && !isDestroyed) {
+                        writing=false;failed=result.isFailure
+                        val next=afterSave;afterSave=null
+                        statusText(if(result.isSuccess) savedText else tr("Retry","Повторить"))
+                        if(!failed) next?.invoke()
+                        if(result.isFailure) toast(tr("Save failed. Tap the red arrow to retry.","Ошибка записи. Нажмите красную стрелку для повтора."))
+                    }
+                }
+            }
+        }
+        status.setOnClickListener { if(failed) finished.onEdit() }
+        preview={
+            if(dirtyPreview && !failed) {
+                val marks=finished.snapshot()
+                val bitmap=paper.sheet
+                val rule=finished.ruling
+                val base=finished.ground
+                disk.execute {
+                    runCatching { shelf.preview(saved,renderSheet(saved.width,saved.height,bitmap,marks,store,rule,base)) }
+                }
+                dirtyPreview=false
+            }
+        }
+        nib.prepare()
+        var erase=false
         val live = InProgressStrokesView(this).apply { textureBitmapStore = store }
         val sheet = FrameLayout(this).apply {
             isMotionEventSplittingEnabled = false
             addView(finished)
             addView(live)
         }
-        val page = Viewport()
+        val page = Viewport().apply { resize(entry.width,entry.height) }
         val frame = Rect()
         var hasMask = true
         fun place() {
@@ -109,29 +234,27 @@ class MainActivity : Activity() {
         // No live strokes during an owned gesture. Rebuild its mask only at release.
         val navigation = Navigation(page) { finished.moveDuringZoom(page) }
         sheet.setBackgroundColor(0xff24221e.toInt())
-        fun iconButton(image: Int) = control("").apply {
-            setCompoundDrawablesRelativeWithIntrinsicBounds(image,0,0,0)
-            compoundDrawableTintList = ColorStateList.valueOf(IVORY)
-            setPadding(dp(12),0,dp(12),0)
-        }
-        val grade = iconButton(R.drawable.hb_pencil)
-        val stock = iconButton(R.drawable.grafit_paper)
-        val menuButton = iconButton(R.drawable.hb_more).apply {
-            contentDescription = getString(R.string.sheet_actions)
-            tooltipText = getString(R.string.menu_label)
-        }
-        val bar = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4),0,dp(4),0)
-            addView(grade,dp(48),-1)
-            addView(stock,dp(48),-1)
-            addView(Space(this@MainActivity),LinearLayout.LayoutParams(0,0,1f))
-            addView(menuButton,dp(48),-1)
-        }
+        val controls=WritingControls(this,quick,entry.title,status) { leave { finish() } }
+        val stock=controls.stock
+        val menuButton=controls.menuButton
+        val undo=controls.undo
+        val redo=controls.redo
+        val bar=controls.bar
+        fun iconButton(image:Int)=controls.iconButton(image)
         // Ink always occupies the window. Hiding the overlay changes only the clip,
         // never the MotionEvent origin, the live surface or the page matrix.
         root.addView(sheet)
+        val restore=iconButton(R.drawable.up).apply {
+            visibility=View.GONE;contentDescription=getString(R.string.fullscreen_restore)
+            background=round(0x88473528.toInt())
+        }
+        val tools=controls.tools
+        val strip=controls.strip
+        var pdfBar:View?=null
         val chrome = FrameLayout(this).apply {
+            addView(strip,FrameLayout.LayoutParams(-2,dp(52),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+                setMargins(dp(10),0,dp(10),dp(10))
+            })
             bar.isClickable = true
             bar.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             addView(bar,FrameLayout.LayoutParams(-1,dp(56)))
@@ -147,7 +270,7 @@ class MainActivity : Activity() {
             }
             addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 if (immersive) return@addOnLayoutChangeListener
-                val bottom = height - paddingBottom
+                val bottom = height - paddingBottom - dp(if(entry.index>=0)144 else 68)
                 if (bar.width <= 0 || bottom <= bar.bottom) return@addOnLayoutChangeListener
                 if (frame.left == bar.left && frame.top == bar.bottom &&
                     frame.right == bar.right && frame.bottom == bottom) return@addOnLayoutChangeListener
@@ -158,21 +281,11 @@ class MainActivity : Activity() {
                 finished.settle(page)
             }
         }
+        chrome.addView(restore,FrameLayout.LayoutParams(dp(48),dp(48),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         root.addView(chrome)
         root.requestApplyInsets()
 
         fun updateIcons() {
-            grade.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                if (stumpSelected) R.drawable.grafit_blend_finger else R.drawable.hb_pencil,0,0,0)
-            grade.contentDescription = if (stumpSelected) getString(R.string.blend_select)
-                else getString(R.string.pencil_select, lead.label)
-            grade.tooltipText = if (stumpSelected) getString(R.string.blend) else getString(R.string.pencil_tool, lead.label)
-            grade.compoundDrawableTintList = ColorStateList.valueOf(
-                if (stumpSelected) 0xffe6c594.toInt() else when (lead) {
-                    Lead.B -> IVORY
-                    Lead.HB -> 0xffd9c3a6.toInt()
-                    Lead.H -> 0xffb29674.toInt()
-                })
             stock.contentDescription = getString(R.string.paper_select, getString(paper.stock.label))
             stock.tooltipText = getString(paper.stock.label)
             stock.compoundDrawableTintList = ColorStateList.valueOf(when (paper.stock) {
@@ -193,7 +306,10 @@ class MainActivity : Activity() {
             if (enable == immersive) return
             val bars = root.windowInsetsController ?: return
             immersive = enable
+            restore.visibility=View.GONE
             exitRequested = false
+            pdfBar?.visibility=if(enable) View.INVISIBLE else View.VISIBLE
+            strip.visibility=if(enable) View.INVISIBLE else View.VISIBLE
             bar.visibility = if (enable) View.INVISIBLE else View.VISIBLE
             sheet.clipBounds = if (enable) null else frame
             if (enable) {
@@ -219,7 +335,12 @@ class MainActivity : Activity() {
         }
         fun updateControls() {
             val ready = !switching && pending.isEmpty() && pen.id < 0
-            grade.isEnabled = ready
+            restore.visibility=if(ready && immersive) View.VISIBLE else View.GONE
+            undo.isEnabled=ready && finished.canUndo
+            redo.isEnabled=ready && finished.canRedo
+            undo.alpha=if(undo.isEnabled)1f else .35f
+            redo.alpha=if(redo.isEnabled)1f else .35f
+            for(i in 0 until tools.childCount) tools.getChildAt(i).isEnabled=ready
             stock.isEnabled = ready
             menuButton.isEnabled = ready
             if (exitRequested && ready && !navigation.navigating) fullscreen(false)
@@ -228,15 +349,21 @@ class MainActivity : Activity() {
             exitRequested = true
             updateControls()
         }
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+            if(menuButton.isEnabled) leave { finish() }
+        }
+        restore.setOnClickListener { back.onBackInvoked() }
         fun export() {
             if (exporting) return
             val marks = finished.snapshot()
             val surface = paper.sheet
+            val ruling=finished.ruling
+            val base=finished.ground
             val w = page.width.toInt()
             val h = page.height.toInt()
             exporting = true
             worker.execute {
-                val result = runCatching { saveSheet(contentResolver,w,h,surface,marks,store) }
+                val result = runCatching { saveSheet(contentResolver,w,h,surface,marks,store,ruling,base) }
                     .onFailure { android.util.Log.e("Grafit","PNG export failed",it) }
                 runOnUiThread {
                     exporting = false
@@ -247,8 +374,105 @@ class MainActivity : Activity() {
                 }
             }
         }
+        val lasso=Lasso(this,finished,page) { path,box,done->
+            switching=true;updateControls()
+            val snapshot=finished.snapshot()
+            val surface=paper.sheet
+            worker.execute {
+                val result=runCatching {
+                    fragment(renderSheet(entry.width,entry.height,surface,snapshot,store,transparent=true),path,box,exportScale(entry.width,entry.height))
+                }
+                runOnUiThread {
+                    if(!isDestroyed) {
+                        switching=false;updateControls()
+                        result.onSuccess { done(it.first,it.second) }.onFailure { toast(tr("Selection failed","Ошибка выделения")) }
+                    }
+                }
+            }
+        }
+        sheet.addView(lasso)
+        undo.setOnClickListener { finished.undo(paper);updateControls() }
+        redo.setOnClickListener { finished.redo(paper);updateControls() }
+        fun tool(v:View,fn:()->Unit) {
+            v.setOnClickListener {
+                erase=false;stumpSelected=false;lasso.enabledTool=false
+                fn();controls.highlight(v);updateIcons()
+            }
+        }
+        controls.pencils.forEachIndexed { i,pencil->
+            pencil.setOnLongClickListener { nib.panel();true }
+            tool(pencil) {
+                if(controls.compact) choose(pencil,Lead.entries.map { it.label },lead.ordinal) {
+                    lead=Lead.entries[it]
+                    pencil.text=lead.label
+                    pencil.contentDescription=getString(R.string.pencil_select,lead.label)
+                    pencil.tooltipText=getString(R.string.pencil_tool,lead.label)
+                } else lead=Lead.entries[i]
+            }
+        }
+        tool(controls.eraser){erase=true}
+        tool(controls.blend){stumpSelected=true}
+        controls.light.setOnClickListener { panel.show(bar) }
+        tool(controls.lasso){lasso.enabledTool=true}
+        val pos=siblings.indexOfFirst { it.id==entry.id }
+        fun turn(i:Int) {
+            if(!menuButton.isEnabled || i !in siblings.indices) return
+            leave {
+                val animation=if(android.animation.ValueAnimator.areAnimatorsEnabled())
+                    android.app.ActivityOptions.makeCustomAnimation(this,android.R.anim.fade_in,android.R.anim.fade_out).toBundle()
+                    else android.app.ActivityOptions.makeCustomAnimation(this,0,0).toBundle()
+                startActivity(android.content.Intent(this,MainActivity::class.java).putExtra("page",siblings[i].id),animation)
+                finish()
+            }
+        }
+        if(entry.index>=0) {
+            val row=stack(true)
+            val exportPdf=action(tr("Export PDF","Экспорт PDF")) {
+                if(menuButton.isEnabled) leave {
+                    startActivityForResult(android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
+                        .setType("application/pdf").putExtra(android.content.Intent.EXTRA_TITLE,"Graphite.pdf"),8)
+                }
+            }.apply { textSize=13f }
+            val indexBar=HorizontalScrollView(this).apply {
+                background=round(0xeb3a3028.toInt());addView(row)
+            }
+            val pages=stack(true)
+            pages.fill(indexBar,dp(72))
+            pages.addView(exportPdf,dp(134),-2)
+            chrome.addView(pages,FrameLayout.LayoutParams(-1,dp(72),Gravity.BOTTOM).apply {
+                setMargins(dp(10),0,dp(10),dp(70))
+            })
+            siblings.forEachIndexed { i,item ->
+                val thumb=ImageView(this).apply {
+                    contentDescription=item.title
+                    setPadding(dp(4),dp(4),dp(4),dp(4))
+                    background=round(Color.TRANSPARENT,pos==i)
+                    setOnClickListener { if(pos!=i) turn(i) }
+                }
+                row.addView(thumb,dp(54),dp(70))
+                worker.execute {
+                    val b=BitmapFactory.decodeFile(shelf.thumb(item.id).path)
+                    if(b!=null)runOnUiThread { thumb.setImageBitmap(b) }
+                }
+            }
+            indexBar.post { indexBar.scrollTo(maxOf(0,dp(54)*pos-indexBar.width/2),0) }
+            pdfBar=pages
+        }
         menuButton.setOnClickListener {
             popup(menuButton,Gravity.END).apply {
+                if(ground!=null) menu.add(if(finished.ground!=null) tr("Hide background","Скрыть подложку") else tr("Show background","Показать подложку"))
+                    .setOnMenuItemClickListener {
+                        finished.ground=if(finished.ground==null) ground else null
+                        finished.invalidate();finished.onEdit();true
+                    }
+                if(pos>0) menu.add(tr("Previous page","Предыдущий лист")).setOnMenuItemClickListener { turn(pos-1);true }
+                if(pos>=0 && pos<siblings.lastIndex) menu.add(tr("Next page","Следующий лист")).setOnMenuItemClickListener { turn(pos+1);true }
+                menu.add(tr("Pen settings","Настройки пера")).setOnMenuItemClickListener { nib.panel();true }
+                menu.add(tr("Paper template","Шаблон листа")).setOnMenuItemClickListener {
+                    choose(menuButton,tr("Blank Ruled Grid Dots","Чистая Линейка Клетка Точки").split(" "),finished.ruling) {
+                        finished.ruling=it;finished.invalidate();finished.onEdit()
+                    };true
+                }
                 menu.add(getString(R.string.light_zoom)).setOnMenuItemClickListener {
                     // Show the controls after the action menu has dismissed.
                     menuButton.post { if (menuButton.isEnabled) panel.show(bar) }
@@ -270,7 +494,7 @@ class MainActivity : Activity() {
                     true
                 }
                 menu.add(getString(R.string.fullscreen)).setOnMenuItemClickListener {
-                    if (menuButton.isEnabled) fullscreen(true)
+                    if (menuButton.isEnabled) { fullscreen(true);updateControls() }
                     true
                 }
                 menu.add(if (exporting) getString(R.string.saving) else getString(R.string.save_png)).apply {
@@ -301,17 +525,6 @@ class MainActivity : Activity() {
         }
         updateIcons()
         updateControls()
-        grade.setOnClickListener {
-            val leads = Lead.values()
-            val choices = leads.map { "${it.label}    ${getString(it.note)}" } + getString(R.string.blend)
-            choose(grade, choices, if (stumpSelected) leads.size else lead.ordinal) {
-                if (grade.isEnabled) {
-                    stumpSelected = it == leads.size
-                    if (!stumpSelected) lead = leads[it]
-                    updateIcons()
-                }
-            }
-        }
         stock.setOnClickListener {
             choose(stock, Stock.values().map { getString(it.label) }, paper.stock.ordinal) { index ->
                 val next = papers.getValue(Stock.values()[index])
@@ -326,6 +539,7 @@ class MainActivity : Activity() {
                             result.onSuccess {
                                 finished.setPaper(next, it)
                                 paper = next
+                                finished.onEdit()
                                 updateIcons()
                             }.onFailure {
                                 Toast.makeText(this, getString(R.string.paper_change_failed), Toast.LENGTH_SHORT).show()
@@ -376,7 +590,7 @@ class MainActivity : Activity() {
             lastPencil?.recycle()
             lastPencil = e?.let { MotionEvent.obtainNoHistory(it) }
         }
-        fun MotionEvent.contactTool(i: Int) = ContactTool.select(eraser(i),stumpSelected)
+        fun MotionEvent.contactTool(i: Int) = ContactTool.select(erase || eraser(i),stumpSelected)
         fun startTool(e: MotionEvent, i: Int) {
             activeTool = e.contactTool(i)
             if (activeTool != ContactTool.PENCIL) {
@@ -391,6 +605,7 @@ class MainActivity : Activity() {
             }
         }
         fun stopTool(e: MotionEvent, pointer: Int, cancel: Boolean) {
+            nib.stop()
             val id = ink
             if (id == null) {
                 finished.endRub(cancel, pending.values.lastOrNull())
@@ -405,12 +620,15 @@ class MainActivity : Activity() {
                 ink = null
             }
         }
-        live.setOnTouchListener { v, e ->
-            if (switching) return@setOnTouchListener true
+        live.setOnTouchListener { v, raw ->
+            val e=nib.adjusted(raw)
+            try {
+            if (switching || afterSave!=null) return@setOnTouchListener true
             val index = e.actionIndex
             val pointer = e.getPointerId(index)
             predictor?.record(e)
-            if (navigation.consume(e,pen.id >= 0,pending.isNotEmpty())) {
+            if (nib.palm && pen.id<0 && e.actionMasked!=ACTION_UP && e.actionMasked!=ACTION_CANCEL && (0 until e.pointerCount).all { e.getToolType(it)==TOOL_TYPE_FINGER } && (0 until e.pointerCount).any { e.getTouchMajor(it)>dp(32) }) return@setOnTouchListener true
+            if (navigation.consume(e,pen.id >= 0 || lasso.tracing,pending.isNotEmpty())) {
                 if (e.actionMasked == ACTION_UP || e.actionMasked == ACTION_CANCEL) {
                     place()
                     finished.settle(page)
@@ -418,6 +636,7 @@ class MainActivity : Activity() {
                 }
                 return@setOnTouchListener true
             }
+            if(!navigation.navigating && lasso.handle(e)) {updateControls();return@setOnTouchListener true}
             when (e.actionMasked) {
                 ACTION_DOWN, ACTION_POINTER_DOWN -> {
                     if ((immersive || frame.contains(e.getX(index).toInt(),e.getY(index).toInt())) &&
@@ -449,8 +668,9 @@ class MainActivity : Activity() {
                             }
                             finished.rub(e.getX(i),e.getY(i),e.getPressure(i),smudging = smudging)
                         } else {
-                            val prediction = if (!resumed && e.pointerCount == 1) predictor?.predict() else null
+                            val prediction = if (nib.gain==100 && !resumed && e.pointerCount == 1) predictor?.predict() else null
                             try {
+                                if(nib.sound) nib.play(e.getPressure(i))
                                 live.addToStroke(e, id, prediction)
                                 val radius = finished.pencil(lead).size * .5f
                                 for (h in 0 until e.historySize) {
@@ -488,6 +708,7 @@ class MainActivity : Activity() {
                 }
             }
             true
+            } finally { if(e!==raw)e.recycle() }
         }
     }
 }

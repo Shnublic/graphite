@@ -1,3 +1,5 @@
+> For 1.0.1 see [the new verification report](../TEST-REPORT.md) and [device checklist](../CHECKLIST.md).
+
 # Testing Graphite
 
 Run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`. Unit tests cover pressure-dependent pigment removal, directional transfer, pen gating, lighting and viewport calculations.

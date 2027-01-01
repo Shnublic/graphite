@@ -23,7 +23,7 @@ internal fun exportScale(width: Int, height: Int): Float {
 // Keep the same textured Ink mesh path as the screen, with a separate renderer on
 // the worker. A software canvas would select the fallback path renderer.
 internal fun renderSheet(width: Int, height: Int, paper: Bitmap, marks: List<Mark>,
-                         store: TextureBitmapStore): Bitmap {
+                         store: TextureBitmapStore, ruling: Int = 0, ground: Bitmap? = null, transparent: Boolean = false): Bitmap {
     val scale = exportScale(width,height)
     val w = ceil(width * scale).toInt()
     val h = ceil(height * scale).toInt()
@@ -32,11 +32,12 @@ internal fun renderSheet(width: Int, height: Int, paper: Bitmap, marks: List<Mar
     val canvas = node.beginRecording()
     try {
         canvas.scale(scale,scale)
-        canvas.drawPaint(Paint().apply {
+        if (!transparent) canvas.drawPaint(Paint().apply {
             shader = BitmapShader(paper,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT).apply {
                 setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
             }
         })
+        if (!transparent) backgroundLayer(canvas,width,height,ruling,ground,100)
         val matrix = Matrix().apply { setScale(scale,scale) }
         val renderer = CanvasStrokeRenderer.create(store)
         val isolate = marks.any { it.erasures.isNotEmpty() }
@@ -73,8 +74,8 @@ private fun readPixels(node: RenderNode, w: Int, h: Int): Bitmap {
 }
 
 internal fun saveSheet(resolver: ContentResolver, width: Int, height: Int, paper: Bitmap,
-                       marks: List<Mark>, store: TextureBitmapStore) {
-    val bitmap = renderSheet(width,height,paper,marks,store)
+                       marks: List<Mark>, store: TextureBitmapStore, ruling: Int = 0, ground: Bitmap? = null) {
+    val bitmap = renderSheet(width,height,paper,marks,store,ruling,ground)
     try {
         val values = ContentValues().apply {
             put(Media.DISPLAY_NAME,"Graphite-${System.currentTimeMillis()}.png")

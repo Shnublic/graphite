@@ -1,4 +1,5 @@
 <resources>
+    <string name="quick">New note</string>
     <string name="percent" translatable="false">%1$d%%</string>
     <string name="app_name">Graphite</string>
     <string name="paper_error">Could not open the sheet. Check the paper textures and Ink version.</string>

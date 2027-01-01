@@ -1,0 +1,18 @@
+orig
+blend=false median_ns=2019702 checksum=430997167950
+blend=true median_ns=1525585 checksum=703657260900
+graphite
+blend=false median_ns=2062487 checksum=430997167950
+blend=true median_ns=1430934 checksum=703657260900
+graphite
+blend=false median_ns=1128954 checksum=430997167950
+blend=true median_ns=1569011 checksum=703657260900
+orig
+blend=false median_ns=2100283 checksum=430997167950
+blend=true median_ns=1745673 checksum=703657260900
+orig
+blend=false median_ns=1639816 checksum=430997167950
+blend=true median_ns=1304847 checksum=703657260900
+graphite
+blend=false median_ns=1254211 checksum=430997167950
+blend=true median_ns=902075 checksum=703657260900

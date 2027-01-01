@@ -138,6 +138,7 @@ internal class SheetView(context: Context, private val renderer: CanvasStrokeRen
         waiting.remove(rub)
         if (marks.isEmpty() || !coverage().apply(rub)) return
         history.commit(rub)
+        onEdit()
         dirty(marks.lastIndex)
     }
 
@@ -235,10 +236,17 @@ internal class SheetView(context: Context, private val renderer: CanvasStrokeRen
         if (newMarks.isEmpty()) return
         val from = marks.size
         history.append(newMarks)
+        onEdit()
         pigment?.let { map -> newMarks.forEach(map::add) }
         dirty(from)
     }
 
+    fun composite(edit: Erasure) {
+        if (hasMarks) { history.commit(edit); changed(marks.lastIndex) }
+    }
+    var onEdit = {}
+    var ruling = 0
+    var ground: Bitmap? = null
     fun clearSheet() {
         history.clear()
         changed(0)
@@ -248,6 +256,7 @@ internal class SheetView(context: Context, private val renderer: CanvasStrokeRen
     fun redo(paper: SurfacePaper) = changed(history.redo { it.on(paper) })
 
     private fun changed(index: Int) {
+        onEdit()
         pigment = null
         debris.clear()
         dirty(index)
@@ -324,6 +333,7 @@ internal class SheetView(context: Context, private val renderer: CanvasStrokeRen
         canvas.save()
         canvas.clipRect(bounds)
         canvas.concat(transform)
+        backgroundLayer(canvas,docWidth,docHeight,ruling,ground,brightness)
         val liveCuts = erasing != null || waiting.isNotEmpty()
         if (zooming && cuts > 0 && !liveCuts && canvas.isHardwareAccelerated &&
             docWidth in 1..4096 && docHeight in 1..4096 && docWidth*docHeight <= 6_000_000) {

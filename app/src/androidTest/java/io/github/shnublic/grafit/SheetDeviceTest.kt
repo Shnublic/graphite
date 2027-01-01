@@ -48,7 +48,10 @@ class SheetDeviceTest {
 
     private fun launch() {
         val ctx = test.targetContext
-        val intent = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!
+        val book=Entry(title="Device test")
+        val page=ctx.newPage(book,"Sheet")
+        ctx.shelf.put(book);ctx.shelf.put(page)
+        val intent = Intent(ctx,MainActivity::class.java).putExtra("page",page.id)
         activity = test.startActivitySync(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_CLEAR_TASK)) as MainActivity
         await("first sheet layout") {
@@ -428,8 +431,7 @@ class SheetDeviceTest {
             val store=androidx.ink.brush.TextureBitmapStore { paper.textures[it] }
             fun export()=renderSheet(width.toInt(),height.toInt(),paper.sheet,ui { sheet.snapshot() },store)
             val before=export()
-            click(activity.getString(R.string.pencil_select, "HB"))
-            click(activity.getString(R.string.blend))
+            click(activity.getString(R.string.blend_select))
             for (dir in listOf(1,-1)) {
                 fun point(i:Int)=p.copy(x=.5f+dir*(i-20)*.01f,y=.5f)
                 send(ACTION_DOWN,point(0))
@@ -469,8 +471,7 @@ class SheetDeviceTest {
             send(ACTION_UP,p.copy(x=.85f))
             await("pencil ready") { ui { sheet.hasMarks } }
             leaveWriting()
-            click(activity.getString(R.string.pencil_select, "HB"))
-            click(activity.getString(R.string.blend))
+            click(activity.getString(R.string.blend_select))
             node(activity.getString(R.string.blend_select))
             fun marks() = ui { sheet.snapshot() }
             val paper = SurfacePaper(activity.assets,Stock.RECYCLED,activity.resources.displayMetrics.density)

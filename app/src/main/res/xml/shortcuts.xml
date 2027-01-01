@@ -1,0 +1,5 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="quick" android:shortcutShortLabel="@string/quick" android:icon="@drawable/hb_pencil">
+        <intent android:action="io.github.shnublic.grafit.QUICK" android:targetPackage="io.github.shnublic.grafit" android:targetClass="io.github.shnublic.grafit.LibraryActivity"/>
+    </shortcut>
+</shortcuts>

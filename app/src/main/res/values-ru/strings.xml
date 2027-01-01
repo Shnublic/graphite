@@ -1,4 +1,5 @@
 <resources>
+    <string name="quick">Новая заметка</string>
     <string name="app_name">Графит</string>
     <string name="paper_error">Не удалось открыть лист. Проверьте комплект текстур и версию Ink.</string>
     <string name="sheet_actions">Действия с листом</string>

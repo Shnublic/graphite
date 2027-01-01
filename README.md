@@ -1,81 +1,80 @@
 <div align="center">
   <img src="docs/art/grafit-cover.png" alt="Graphite — a quiet place to put pencil to paper" width="100%">
+  
+  **A quiet pencil notebook for stylus-equipped Android phones and tablets.**
 
-  **A quiet pencil studio for stylus-equipped Android phones and tablets.**
+  A textured sheet of paper, three familiar pencils, and a warm pool of light.  
+  A small, personal space for notes, sketches, and the pleasure of writing.
 
-  A sheet of real-looking paper. A pencil that responds to your hand.  
-  A warm pool of light, just where you need it.
+  Android 15+ · Stylus-first · Offline · English / [Русский](README.ru.md)
 
-  Android 15+ · Pressure & tilt · [English](README.md) / [Русский](README.ru.md) · Works offline
-
-  [Get started](#get-started) · [How it feels](#how-it-feels) · [Build from source](#build-from-source) · [Contribute](CONTRIBUTING.md)
+  [Download](https://github.com/Shnublic/graphite/releases/latest) · [Features](#features) · [Getting started](#getting-started) · [Build from source](#build-from-source)
 </div>
 
-## A slower, softer kind of digital canvas
+## A notebook that feels like your own
 
-Graphite is an intimate sketching and handwriting app for people who miss the feel of a pencil on paper. Instead of a canvas covered in controls, it offers one page, a small set of familiar tools, and a little pool of desk-lamp light that follows your stylus.
+Graphite is for people who miss the feel of pencil on paper. The grain catches the graphite as you write; tilt the pen and the stroke changes character. Erase with the S Pen button, blend graphite across the paper, or let a gentle desk-lamp light follow the nib. Choose a cover for your notebook, open a page and leave the rest of the interface behind.
 
-Draw thin graphite lines. Tilt the pen to shade. Let the pencil marks settle into the grain of recycled paper. Press the side button to erase; choose the blending stump and carry a little graphite across the page. When you start drawing, the controls fade out of the way.
+The experience is deliberately quiet: warm tones, familiar materials, simple tools, no account, ads, or internet connection required.
 
-There are no accounts, online services or ads. The app is designed around local drawing and a calm, uncluttered workspace.
+## Features
 
-## How it feels
-
-| **Three pencils** | **Three kinds of paper** | **A light of your own** |
-| --- | --- | --- |
-| 2H, HB and 2B, with pressure-responsive strokes and tilt shading. | Recycled paper, smooth kraft and cream watercolor paper. Graphite uses the same fixed paper grain. | A movable pool of light, adjustable brightness and warm-to-cool temperature. |
-
-| **Rework, don't just erase** | **One page at a time** |
+| Pencil and paper | A library of your own |
 | --- | --- |
-| Pressure-sensitive erasing, directional graphite blending and separate animated debris. Undo and redo. | Stylus-first input, pinch-to-zoom and pan, distraction-free writing and PNG export to your gallery. |
+| 2H, HB and 2B; pressure and tilt on supported styluses; three paper textures; adjustable local lighting and optional pencil sound. | Notebooks, covers, blank/lined/grid/dot templates, screen/A5/A4 proportions; favorite notebooks, folders, search, trash and resume the last page. |
+| **Work with graphite** | **Work with documents** |
+| Pressure-sensitive erasing, directional graphite blending, eraser debris, undo/redo, lasso move/copy/cut, pen calibration and two-finger pan/zoom. | Import images and PDF pages for annotation; export flattened PNG or PDF; automatic local saves and ZIP backup/restore. |
+
+### A glimpse of the app
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/compact-library.png" width="100%" alt="Notebook library in English"><br><small>Library and recent page</small></td>
+<td align="center"><img src="docs/screenshots/compact-create.png" width="100%" alt="Notebook creation in English"><br><small>Notebook cover and paper</small></td>
+<td align="center"><img src="docs/screenshots/compact-settings.png" width="100%" alt="Local storage and backup settings in English"><br><small>Local storage and backup</small></td>
+</tr>
+</table>
+
+*Actual Android View renders from the 1.0.1 layout tests, not concept art or physical-device screenshots. Example notebook titles are test data.*
 
 ### A closer look at graphite
 
 <table>
 <tr><td align="center"><img src="qa/bench/before.png" width="100%" alt="Graphite line before blending"><br><small>Before blending</small></td>
-<td align="center"><img src="qa/bench/v67-right-90.png" width="100%" alt="Graphite transferred to the right"><br><small>After a high-pressure pass to the right</small></td>
-<td align="center"><img src="qa/bench/v67-left-90.png" width="100%" alt="Graphite transferred to the left"><br><small>After a high-pressure pass to the left</small></td></tr>
+<td align="center"><img src="qa/bench/v67-right-90.png" width="100%" alt="Graphite transferred right"><br><small>Blending to the right</small></td>
+<td align="center"><img src="qa/bench/v67-left-90.png" width="100%" alt="Graphite transferred left"><br><small>Blending to the left</small></td></tr>
 </table>
 
-*Actual desktop renderer samples from the 0.6.7 test bench, not Android screenshots. On-device rendering and stylus feel still need broader testing.*
+*Actual desktop samples of the graphite transfer engine, retained from the 0.6.7 test bench. This is not a measurement of Android stylus latency.*
 
-## Get started
+## Getting started
 
-Graphite targets **Android 15 and later (API 35+)**. A compatible stylus is required to draw; pressure and tilt require corresponding stylus support. Fingers are used for zoom and navigation, not drawing. S Pen is the primary design target; compatibility with other styluses and tablets has not yet been broadly verified. The current build is an early preview, not a Play Store release.
+- **Android 15 or later** (API 35+). A compatible stylus is required to draw. S Pen is the primary design target; pressure, tilt and side-button support depend on hardware. Fingers navigate and zoom rather than draw. Other stylus and tablet combinations have not been comprehensively tested.
+- Download the release APK from [Releases](https://github.com/Shnublic/graphite/releases/latest). This is a standalone APK, not a Play Store distribution.
+- Create a notebook with a cover and paper template, then open a page. Select a pencil; long-press it for calibration. On narrow screens tap the pencil to choose its hardness. Use the lamp to change the light without changing the exported artwork.
+- Long-press notebook or page cards for management actions. The launcher shortcut opens a quick note; an untouched shortcut sheet creates no record.
+- English and Russian are supported; Android chooses the language from device settings. Where available, Android's app language settings allow an independent choice.
 
-Android chooses English or Russian from the device language; switch it independently in Android Settings → Apps → Graphite → Language where available.
+**Migrating from an earlier preview:** the public 1.0.1 release uses a different, dedicated release signing certificate from the old previews. Android cannot install an APK with a different signature over the same package. Export important work before changing installations. If your older build offers ZIP backup, save one and test restoration separately before removing anything. Earlier one-sheet previews may only offer PNG export. Do not remove your old app until you have verified your files.
 
-1. Download the test APK from the [Releases page](https://github.com/Shnublic/graphite/releases), or build the project below.
-2. Select a pencil grade and paper from the small toolbar. Draw with your stylus.
-3. Hold the stylus side button to temporarily erase; select **Blending stump** to transfer graphite.
-4. Use the sheet menu for **Light and zoom**, undo/redo, and **Save PNG to gallery**.
+If you installed the separate 1.0.1 Test-Safe preview, leave it installed alongside the full app. In the preview, export a ZIP backup through Settings to an external folder such as Downloads. Open the full release, restore the ZIP and open a restored notebook before uninstalling the preview. If upgrading the older public 0.6.8 with the same package name, export your drawings as PNG before uninstalling it; that early single-sheet release has no notebook ZIP migration.
 
-A sheet is held in memory. **Export your artwork before closing the app or changing configuration.** Export includes the paper and graphite but not the toolbar or lamp effect; it is not an editable project file. Larger pages are scaled to the export limit.
+## Local documents and backup
+
+No login, cloud synchronization, analytics, or backend. Notes and imported originals are stored locally in the app. Wait for the save check mark before force-closing; a pending write may be lost if the process is killed. Save a ZIP from Settings and keep it outside the app. Restore adds copies rather than replacing your existing notebooks (512 MiB expanded limit); interrupted restores may leave some copies. Uninstalling removes private app data.
+
+PDF import creates a sheet for each page, with a separate background that can be shown or hidden. PDF is rasterized; PNG and PDF exports flatten visible layers and graphite without display lighting. The lasso moves raster pigment; original strokes retain Ink samples. Arbitrary user-created layer stacks are not supported.
 
 ## Build from source
 
-Requirements: JDK 17 or newer, Gradle 9.4.1, Android SDK Platform 37.0, Build Tools 36.0.0, and a recent Android Studio that supports AGP 9.2.1. Install the SDK using Android Studio's SDK Manager, then set `ANDROID_HOME` and `JAVA_HOME`.
+JDK 21, Android SDK Platform 37, Build Tools 36.0.0, Gradle 9.4.1 via the included wrapper; AGP 9.2.1.
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+./gradlew -PviewQA testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug assembleRelease
 ```
 
-On Windows use `gradlew.bat`. The output is `app/build/outputs/apk/debug/app-debug.apk`. This debug build is for testing. Public preview APKs use a debug signature; future builds may use a different key. Export artwork before uninstalling an incompatible preview.
+47 automated host tests passed in the accepted 1.0.1 build; Lint reported no errors. Device instrumentation was compiled but not run, and further real-device stylus testing is welcome. See the [verification report](TEST-REPORT.md) and [device checklist](CHECKLIST.md). Signing keys are not committed.
 
-Graphite uses native Android views, Jetpack Ink for stylus strokes, and its own localized pressure-sensitive erasure, transfer, paper and lighting logic. See [testing notes](docs/TESTING.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+## Privacy and project
 
-## Project status
-
-Graphite is a small, evolving open-source app. The focus is feel and reliability rather than feature count. Known limitations include in-memory pages, incomplete physical-device coverage, and hardware-dependent stylus behavior. Feedback from Android stylus users is welcome, especially about paper grain, pressure, latency, and accessibility.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) ([Русский](CONTRIBUTING.ru.md)). Please include your Android version, device and stylus model with reproduction steps when reporting a bug. Do not include private artwork.
-
-## License
-
-[Apache License 2.0](LICENSE) for the application code. Bundled paper textures are separately provided under CC0 1.0; see [third-party notices](THIRD_PARTY_NOTICES.md).
-
-<p align="center"><a href="https://github.com/Shnublic"><img src="docs/art/shnublic-avatar.png" alt="Shnublic" width="72"></a></p>
-
-<p align="center"><em>Made by Shnublic with a fondness for quiet tools, warm lamplight, and the little imperfections of paper.</em></p>
+Graphite is a small open-source pencil notebook by **Shnublic**. Suggestions, device reports and reproducible bugs are welcome in [Issues](https://github.com/Shnublic/graphite/issues). See [Contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [Apache-2.0 license](LICENSE).
