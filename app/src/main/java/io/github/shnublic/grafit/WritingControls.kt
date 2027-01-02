@@ -26,7 +26,7 @@ internal class WritingControls(private val ctx:Context,quick:Boolean,pageTitle:S
         addView(iconButton(if(quick)R.drawable.tick else R.drawable.nav_back).apply {
             contentDescription=ctx.tr("Close","Закрыть");setOnClickListener { if(menuButton.isEnabled) close() }
         })
-        fill(ctx.label(pageTitle,17).apply { setSingleLine();ellipsize=android.text.TextUtils.TruncateAt.END })
+        fill(ctx.label(pageTitle,21).apply { typeface=ctx.handwriting();setPadding(0,0,0,0); setSingleLine();ellipsize=android.text.TextUtils.TruncateAt.END })
         addView(status)
         addView(undo,px(48),-1);addView(redo,px(48),-1)
         addView(menuButton,px(48),-1)

@@ -131,7 +131,9 @@ class MainActivity : Activity() {
         var writing=false
         var failed=false
         var afterSave:(()->Unit)?=null
+        lateinit var lasso:Lasso
         fun leave(action:()->Unit) {
+            if(lasso.pending) { lasso.resolve { leave(action) };return }
             when {
                 writing->afterSave=action
                 failed->AlertDialog.Builder(this).setTitle(tr("Unsaved edits","Есть несохранённые изменения"))
@@ -334,10 +336,10 @@ class MainActivity : Activity() {
             root.requestApplyInsets()
         }
         fun updateControls() {
-            val ready = !switching && pending.isEmpty() && pen.id < 0
+            val ready = !switching && pending.isEmpty() && pen.id < 0 && !lasso.tracing
             restore.visibility=if(ready && immersive) View.VISIBLE else View.GONE
-            undo.isEnabled=ready && finished.canUndo
-            redo.isEnabled=ready && finished.canRedo
+            undo.isEnabled=ready && !lasso.pending && finished.canUndo
+            redo.isEnabled=ready && !lasso.pending && finished.canRedo
             undo.alpha=if(undo.isEnabled)1f else .35f
             redo.alpha=if(redo.isEnabled)1f else .35f
             for(i in 0 until tools.childCount) tools.getChildAt(i).isEnabled=ready
@@ -374,7 +376,7 @@ class MainActivity : Activity() {
                 }
             }
         }
-        val lasso=Lasso(this,finished,page) { path,box,done->
+        lasso=Lasso(this,page,{ finished.hasMarks },finished::composite,::updateControls) { path,box,done->
             switching=true;updateControls()
             val snapshot=finished.snapshot()
             val surface=paper.sheet
@@ -385,18 +387,23 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     if(!isDestroyed) {
                         switching=false;updateControls()
-                        result.onSuccess { done(it.first,it.second) }.onFailure { toast(tr("Selection failed","Ошибка выделения")) }
+                        result.onSuccess { done(it.first,it.second) }.onFailure { lasso.reset();toast(tr("Selection failed","Ошибка выделения")) }
                     }
                 }
             }
         }
         sheet.addView(lasso)
+        root.addView(lasso.actions,FrameLayout.LayoutParams(-2,-2))
+        chrome.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_->lasso.position() }
         undo.setOnClickListener { finished.undo(paper);updateControls() }
         redo.setOnClickListener { finished.redo(paper);updateControls() }
         fun tool(v:View,fn:()->Unit) {
             v.setOnClickListener {
-                erase=false;stumpSelected=false;lasso.enabledTool=false
-                fn();controls.highlight(v);updateIcons()
+                if(v===controls.lasso && lasso.pending) return@setOnClickListener
+                lasso.resolve {
+                    erase=false;stumpSelected=false;lasso.enabledTool=false
+                    fn();controls.highlight(v);updateIcons()
+                }
             }
         }
         controls.pencils.forEachIndexed { i,pencil->
@@ -459,6 +466,10 @@ class MainActivity : Activity() {
             pdfBar=pages
         }
         menuButton.setOnClickListener {
+            if(lasso.pending) {
+                lasso.resolve { menuButton.performClick() }
+                return@setOnClickListener
+            }
             popup(menuButton,Gravity.END).apply {
                 if(ground!=null) menu.add(if(finished.ground!=null) tr("Hide background","Скрыть подложку") else tr("Show background","Показать подложку"))
                     .setOnMenuItemClickListener {
@@ -526,6 +537,10 @@ class MainActivity : Activity() {
         updateIcons()
         updateControls()
         stock.setOnClickListener {
+            if(lasso.pending) {
+                lasso.resolve { stock.performClick() }
+                return@setOnClickListener
+            }
             choose(stock, Stock.values().map { getString(it.label) }, paper.stock.ordinal) { index ->
                 val next = papers.getValue(Stock.values()[index])
                 if (stock.isEnabled && next !== paper) {
@@ -633,6 +648,7 @@ class MainActivity : Activity() {
                     place()
                     finished.settle(page)
                     updateControls()
+                    lasso.position()
                 }
                 return@setOnTouchListener true
             }

@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.shnublic.grafit"
         minSdk = 35
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.0.1"
+        versionCode = 19
+        versionName = "1.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 }

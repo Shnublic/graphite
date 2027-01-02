@@ -11,6 +11,7 @@ import android.window.OnBackInvokedDispatcher
 import java.io.*
 import java.util.concurrent.Executors
 
+internal fun Context.handwriting()=Typeface.create(Typeface.createFromAsset(assets,"Caveat.ttf"),600,false)
 internal const val MOCHA=0xff3a3028.toInt()
 internal const val PAPER=0xffe7d7b5.toInt()
 internal fun Context.round(color:Int, selected:Boolean=false)=GradientDrawable().apply {
@@ -98,6 +99,7 @@ private class Cover(ctx:Context,val tone:Int,val template:Int=-1):View(ctx) {
     }
 }
 class LibraryActivity:Activity() {
+    private val script by lazy { handwriting() }
     private val images=Executors.newSingleThreadExecutor()
     private var book=""
     private var folder=""
@@ -203,7 +205,12 @@ class LibraryActivity:Activity() {
             }
         }
         val title=(if(hero) rows.find { it.id==e.book }?.title.orEmpty()+"   ·   " else "")+e.title+(if(isBook) "\n"+children.size+tr(" pp."," стр.") else "")
-        val text=label(title,if(hero)18 else 15).apply {
+        val text=label(title,if(hero)23 else 21).apply {
+            val end=title.indexOf('\n').let { if(it<0) title.length else it }
+            text=android.text.SpannableString(title).apply {
+                setSpan(android.text.style.TypefaceSpan(script),0,end,0)
+                if(isBook) setSpan(android.text.style.RelativeSizeSpan(.67f),end,title.length,0)
+            }
             maxLines=if(isBook)2 else 1; ellipsize=android.text.TextUtils.TruncateAt.END
             setPadding(px(13),px(4),px(20),px(8))
             setTextColor(if(isBook && e.cover in listOf(1,3)) IVORY else GRAPHITE)
@@ -249,8 +256,6 @@ class LibraryActivity:Activity() {
                     }
                     opts+=bin to { trash=true;folder="";fav=false;show() }
                 } else {
-                    opts+=tr("PDF or photo","PDF или фото") to { picker(1) }
-                    opts+=tr("Export PDF","Экспорт PDF") to { picker(2) }
                     opts+=tr("Notebook settings","Настройки блокнота") to { current?.let { edit(it,v) } }
                 }
                 opts+=tr("Local backup","Резервная копия") to { picker(3) }
@@ -269,7 +274,9 @@ class LibraryActivity:Activity() {
             fav->favorites
             folder!=""->folder
             else->home
-        },26).apply { typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL) })
+        },26).apply {
+            typeface=if(current!=null && query.isEmpty()) script else Typeface.create("sans-serif-medium",Typeface.NORMAL)
+        })
         fun pair(first:View,second:View) {
             val row=stack(!narrow())
             if(narrow()) { row.addView(first);row.addView(Space(this),1,px(5));row.addView(second) }
@@ -285,7 +292,7 @@ class LibraryActivity:Activity() {
             })
         if(book!="") pair(line(tr("Import","Импорт"),R.drawable.inbox){picker(1)},line(tr("Export PDF","Экспорт PDF"),R.drawable.outbox){picker(2)})
         if(main) pages.find { p->p.id==settings.getString("last","") && rows.any { it.id==p.book && !it.trash } }?.let {
-            body.addView(heading(tr("Continue","Продолжить")));body.addView(card(it,true),-1,px(164))
+            body.addView(heading(tr("Continue","Продолжить")).apply { typeface=script;textSize=25f });body.addView(card(it,true),-1,px(164))
         }
         val available=rows.filter { it.book=="" && !it.trash }.map { it.id }.toSet()
         val list=rows.filter { e->

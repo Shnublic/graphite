@@ -14,7 +14,11 @@ The original brush implementation references Google's [Ink custom brush builder 
 
 The desktop test harness uses Skiko separately; no Skiko binary is bundled.
 
+Caveat (Copyright 2014 The Caveat Project Authors, https://github.com/googlefonts/caveat) is bundled unmodified under the SIL Open Font License 1.1. Full notice: `app/src/main/assets/licenses/Caveat-OFL.txt`.
+
 ## Русский
 
 Карты трёх видов бумаги распространяются по CC0 1.0; исходные страницы указаны выше. Библиотеки AndroidX загружаются из официальных репозиториев и сохраняют собственные лицензии. Внешние фотографии, графика других приложений и бинарные файлы Skiko не включены. Лицензия Apache 2.0 относится к коду приложения, а не переопределяет условия сторонних материалов.
 
+
+Шрифт Caveat распространяется по SIL OFL 1.1; полный текст лицензии включён в APK.

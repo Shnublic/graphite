@@ -17,6 +17,8 @@ Graphite is for people who miss the feel of pencil on paper. The grain catches t
 
 The experience is deliberately quiet: warm tones, familiar materials, simple tools, no account, ads, or internet connection required.
 
+**New in 1.0.2:** handwritten notebook and page titles, a simplified notebook menu, and explicit Copy/Move, confirm and cancel controls for lasso selections. Update directly from the signed 1.0.1 release; keep a local backup.
+
 ## Features
 
 | Pencil and paper | A library of your own |
@@ -35,7 +37,7 @@ The experience is deliberately quiet: warm tones, familiar materials, simple too
 </tr>
 </table>
 
-*Actual Android View renders from the 1.0.1 layout tests, not concept art or physical-device screenshots. Example notebook titles are test data.*
+*Actual Android View renders from the 1.0.2 layout tests, not concept art or physical-device screenshots. Example notebook titles are test data.*
 
 ### A closer look at graphite
 
@@ -57,13 +59,11 @@ The experience is deliberately quiet: warm tones, familiar materials, simple too
 
 **Migrating from an earlier preview:** the public 1.0.1 release uses a different, dedicated release signing certificate from the old previews. Android cannot install an APK with a different signature over the same package. Export important work before changing installations. If your older build offers ZIP backup, save one and test restoration separately before removing anything. Earlier one-sheet previews may only offer PNG export. Do not remove your old app until you have verified your files.
 
-If you installed the separate 1.0.1 Test-Safe preview, leave it installed alongside the full app. In the preview, export a ZIP backup through Settings to an external folder such as Downloads. Open the full release, restore the ZIP and open a restored notebook before uninstalling the preview. If upgrading the older public 0.6.8 with the same package name, export your drawings as PNG before uninstalling it; that early single-sheet release has no notebook ZIP migration.
-
 ## Local documents and backup
 
 No login, cloud synchronization, analytics, or backend. Notes and imported originals are stored locally in the app. Wait for the save check mark before force-closing; a pending write may be lost if the process is killed. Save a ZIP from Settings and keep it outside the app. Restore adds copies rather than replacing your existing notebooks (512 MiB expanded limit); interrupted restores may leave some copies. Uninstalling removes private app data.
 
-PDF import creates a sheet for each page, with a separate background that can be shown or hidden. PDF is rasterized; PNG and PDF exports flatten visible layers and graphite without display lighting. The lasso moves raster pigment; original strokes retain Ink samples. Arbitrary user-created layer stacks are not supported.
+PDF import creates a sheet for each page, with a separate background that can be shown or hidden. PDF is rasterized; PNG and PDF exports flatten visible layers and graphite without display lighting. The lasso moves or copies raster pigment; choose Copy or Move, drag, then tap the checkmark to commit. Original strokes retain Ink samples. Arbitrary user-created layer stacks are not supported.
 
 ## Build from source
 
@@ -73,7 +73,7 @@ JDK 21, Android SDK Platform 37, Build Tools 36.0.0, Gradle 9.4.1 via the includ
 ./gradlew -PviewQA testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug assembleRelease
 ```
 
-47 automated host tests passed in the accepted 1.0.1 build; Lint reported no errors. Device instrumentation was compiled but not run, and further real-device stylus testing is welcome. See the [verification report](TEST-REPORT.md) and [device checklist](CHECKLIST.md). Signing keys are not committed.
+53 automated host tests passed in the 1.0.2 build (40 JVM and 13 Robolectric View tests); Lint reported no errors. 13 instrumented tests were compiled, but not run on a physical device. Further real-device stylus testing is welcome. See the [verification report](TEST-REPORT.md) and [device checklist](CHECKLIST.md). Signing keys are not committed.
 
 ## Privacy and project
 

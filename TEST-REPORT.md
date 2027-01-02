@@ -1,3 +1,15 @@
+# Graphite 1.0.2 verification (2 January 2027)
+
+- Package `io.github.shnublic.grafit` version 1.0.2 / code 19; min SDK 35, target 36; compile 37. Android SDK 37.0 r2, build tools 36, JDK 21.0.13.1, Gradle 9.4.1. Build from the recovered source after comparison with public 1.0.1. No network permissions, unchanged document format and original drawing engine.
+- `testDebugUnitTest`, `lintDebug`, `assembleRelease`, `assembleDebugAndroidTest` passed (114 tasks). 53 host tests passed (40 JVM + 13 Robolectric tests), no failures/skips. Lint: 0 errors, 9 warnings. New lasso tests include single commit, copy and move pixels, cancellation, interrupted drag, switch confirmation, narrow large-text layout. Library layout checks across five device/font configurations passed. Screenshots are actual host Android View renders, not physical-device screenshots.
+- 13 Android instrumented tests compiled, including the new copy/save/reopen/undo/redo smoke test. These were **not run on a physical device**; actual stylus/physical Android interaction is still to be checked. The stable document serializer and drawing engine are unchanged. Existing local backup/restore test coverage remains.
+- APK verified with Android SDK aapt2 and 16 KiB zipalign; Caveat OFL license is bundled. Signing is a separate release step with the existing production certificate. No credentials in the source or APK.
+
+## Русский
+53 теста на ПК пройдены, из них 13 проверок Android View. Lint: 0 ошибок, 9 предупреждений. 13 инструментальных тестов скомпилированы, включая сценарий копирования с повторным открытием, но на физическом телефоне не запущены. Движок, три исходные фактуры и формат документов не изменены. В APK нет доступа к интернету или Google-сервисам.
+
+---
+
 # Графит 1.0.1 · 18 · проверка исходников
 
 Пакет io.github.shnublic.grafit. Минимальный API 35, целевой 36, компиляция SDK 37. База Graphite-1.0.0-source.zip, SHA-256 dc0d27b51d08cf1e321ca10cf1583d47fb799af133cb3101dfef756e5506688e. После потери первой рабочей среды изменения восстановлены заново. В отчёте приведены результаты повторных проверок восстановленной копии.

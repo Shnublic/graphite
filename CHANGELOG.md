@@ -1,3 +1,17 @@
+# Graphite 1.0.2 · 19
+
+- Handwritten notebook and page titles, including Continue, using Caveat (OFL 1.1).
+- Removed duplicate PDF import/export actions from the notebook menu; page buttons remain.
+- Lasso has explicit Copy/Move, confirm and cancel controls; pending selections are not silently discarded when switching tools or leaving the page.
+- Kept the local record format, pencil engine and existing paper textures.
+
+## Русский — 1.0.2
+
+- Рукописные названия блокнотов, листов и раздела «Продолжить».
+- В меню блокнота убраны дубли импорта и экспорта PDF; кнопки страницы сохранены.
+- У лассо явный режим копирования/переноса, подтверждение и отмена. Незавершённое выделение не теряется молча при смене инструмента или выходе.
+- Формат локальных записей, карандашный движок и три исходные фактуры сохранены.
+
 # Graphite 1.0.1 · 18
 
 - Local release. Removed network and boot permissions, login, sync service and Play Services Auth dependency. No online integration in the published source or APK.

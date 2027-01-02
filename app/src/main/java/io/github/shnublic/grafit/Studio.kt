@@ -66,6 +66,6 @@ internal fun Activity.preferencesPage(count:Int,pick:(Int)->Unit) {
     body.addView(label(tr("Restore adds copies and keeps existing pages.","Восстановление добавит копии и сохранит текущие страницы."),14))
     body.addView(heading(tr("Writing","Письмо")))
     body.addView(line(tr("Pen calibration","Калибровка пера"),R.drawable.hb_pencil){ Nib(this).panel(false) })
-    body.addView(label("Graphite   1.0.1",13).apply { setTextColor(AMBER) })
+    body.addView(label("Graphite   1.0.2",13).apply { setTextColor(AMBER) })
     form(tr("Settings","Настройки"),body,tr("Done","Готово")){it.dismiss()}
 }

@@ -56,4 +56,37 @@ class DocumentDeviceTest {
             pdf.delete();shelf.asset(src).delete();shelf.file(page.id).delete();shelf.file(book.id).delete()
         }
     }
+    @Test fun lassoCopyPersistsAfterReopening() {
+        val shelf=ctx.shelf
+        val book=Entry(title="Copy regression")
+        val page=Entry(book=book.id,title="Copy",width=480,height=640)
+        val paper=SurfacePaper(ctx.assets,Stock.RECYCLED,page.density)
+        val inputs=MutableStrokeInputBatch()
+        for(i in 0..50) inputs.add(InputToolType.STYLUS,50f+i,50f+i,i.toLong(),pressure=.6f)
+        val history=SheetHistory()
+        history.append(listOf(Mark(Lead.HB,Stroke(paper.pencils.getValue(Lead.HB),inputs))))
+        val bounds=RectF(25f,25f,125f,125f)
+        val (_,pigment)=fragment(renderSheet(480,640,paper.sheet,history.marks,TextureBitmapStore { paper.textures[it] },transparent=true),Path().apply { addRect(bounds,Path.Direction.CW) },bounds,1f)
+        val target=placement(bounds,300f,400f,1f,480,640)
+        val rub=Erasure(1f,0f,0f,0f).apply {
+            restore(listOf(Erasure.Patch(target,Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888)).also { it.ink=pigment }))
+        }
+        history.commit(rub)
+        history.undo { it };assertEquals(0,history.cuts)
+        history.redo { it };assertEquals(1,history.cuts)
+        try {
+            shelf.put(book);shelf.put(page) { it.ink(history.marks) }
+            val loaded=shelf.file(page.id).marks(paper)
+            assertEquals(51,loaded.single().stroke.inputs.size)
+            val patch=loaded.single().erasures.single().patches.single()
+            assertEquals(target,patch.box);assertEquals(0,patch.cut.getPixel(0,0));assertTrue(pigment.sameAs(patch.ink!!))
+            val rendered=renderSheet(480,640,paper.sheet,loaded,TextureBitmapStore { paper.textures[it] },transparent=true)
+            fun hasPigment(rect:RectF):Boolean {
+                for(y in rect.top.toInt() until rect.bottom.toInt()) for(x in rect.left.toInt() until rect.right.toInt()) if(Color.alpha(rendered.getPixel(x,y))>0) return true
+                return false
+            }
+            assertTrue(hasPigment(bounds));assertTrue(hasPigment(target))
+        } finally { shelf.file(page.id).delete();shelf.file(book.id).delete() }
+    }
+
 }
